@@ -29,7 +29,7 @@ class ConstructorActivity : Activity() {
         return caja * forma * (densidades[p.optString("material").lowercase()] ?: 1000.0)
     }
 
-    private fun comprobar(d: JSONObject): List<String> {
+    fun comprobar(d: JSONObject): List<String> {
         val p = piezas(d)
         val fallos = mutableListOf<String>()
         if (p.isEmpty() || p.size > 60) return listOf("Debe haber entre 1 y 60 piezas")

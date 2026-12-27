@@ -380,7 +380,7 @@ class StudioActivity : Activity() {
         if (building) return
         building = true; reply.text = "Franco: diseñando…"
         val current = parts().joinToString("; ")
-        val prompt = "Eres un modelador 3D. Devuelve solo JSON {\"respuesta\":\"frase corta\",\"piezas\":[\"TIPO ancho fondo alto x y z giro color inclinacionX inclinacionY\"]}. " +
+        val prompt = "Eres un modelador 3D. Devuelve solo JSON. REGLAS: 1. Valida simetría (piezas reflejadas), proporciones anatómicas/mecánicas y evita piezas flotantes (toda pieza debe tocar otra). 2. Si el usuario pide un cambio sobre el diseño actual, analiza la lista y devuelve el nuevo JSON modificado manteniendo la integridad. " + {\"respuesta\":\"frase corta\",\"piezas\":[\"TIPO ancho fondo alto x y z giro color inclinacionX inclinacionY\"]}. " +
             "Cada pieza son 11 campos separados por espacios, en mm, eje z hacia arriba, z es la base de la pieza. " +
             "Tipos: B caja (x,y = esquina mínima), C cilindro, E esfera, N cono, P pirámide, D toro, T tubo, H hexágono, U cúpula, G engranaje (en todos estos x,y = centro). " +
             "Giro en grados sobre z; inclinaciones en grados sobre x e y alrededor del centro de la pieza (una rueda es un cilindro con inclinacionX 90). Color 0 cian, 1 rojo, 2 amarillo, 3 verde, 4 violeta, 5 blanco. " +
@@ -395,6 +395,13 @@ class StudioActivity : Activity() {
                 val json = if (useBetter) better!! else draft
                 val list = json.getJSONArray("piezas")
                 val good = (0 until list.length()).map { list.getString(it).trim().replace(Regex("\\s+"), " ") }.filter { valid(it) }.take(120)
+                // Validación geométrica: comprobar piezas flotantes
+                val floor = good.map { it.split(" ") }.minOfOrNull { it[5].toFloat() } ?: 0f
+                val unidas = mutableSetOf(0)
+                val p = good.map { it.split(" ") }
+                var changed = true
+                while(changed) { changed = false; for(i in p.indices) if(i !in unidas) { for(j in unidas) { if(kotlin.math.hypot(p[i][4].toFloat()-p[j][4].toFloat(), p[i][5].toFloat()-p[j][5].toFloat()) < 100f) { unidas.add(i); changed = true; break } } } }
+                if(unidas.size < p.size) throw Exception("Hay piezas flotantes; el diseño no es sólido.")
                 require(good.isNotEmpty()) { json.optString("respuesta").ifBlank { "No recibí piezas válidas." } }
                 good to json.optString("respuesta")
             }
