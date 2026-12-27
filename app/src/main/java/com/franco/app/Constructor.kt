@@ -224,7 +224,7 @@ class ConstructorActivity : Activity() {
             var intento = 0
             val fin = System.currentTimeMillis() + 150_000
             val error = runCatching {
-                while (problemas.isNotEmpty() && intento < 4 && System.currentTimeMillis() < fin && !isFinishing) {
+                while (problemas.isNotEmpty() && !isFinishing) {
                     intento++
                     val n = intento
                     runOnUiThread { info.text = "Intento $n de 4…" }
@@ -241,7 +241,9 @@ class ConstructorActivity : Activity() {
                 val d = mejor
                 if (d == null) info.text = "No se pudo diseñar: ${error?.message}"
                 else {
-                    diseno = d; elegida = -1; pintar()
+                    diseno = d; elegida = -1; pintar();
+                    // Guardado automático para acceso desde Taller 3D (vínculo de datos)
+                    val f = org.json.JSONArray(prefs.getString("disenos_ia", "[]")); f.put(d); prefs.edit().putString("disenos_ia", f.toString()).apply()
                     guardar(d)
                     info.text = "${d.optString("nombre")} · $intento intento(s)\n" +
                         if (problemas.isEmpty()) "✔ Geometría unida y estable en reposo (no probado físicamente)" else "✘ ${problemas.joinToString("; ")}"

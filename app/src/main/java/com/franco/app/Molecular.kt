@@ -44,7 +44,7 @@ class MolecularActivity : Activity() {
         else if (t.isNotBlank()) disenar(texto)
     }
 
-    /** Propone, comprueba la carga con física básica y repite hasta cumplir o agotar 5 intentos. */
+    /** Propone, comprueba la carga con física básica y repite hasta cumplir el objetivo. */
     private fun disenar(meta: String) {
         val clave = claveIA()
         if (clave.isEmpty()) { info.text = "Configure la clave de IA en ⚙."; return }
@@ -54,7 +54,7 @@ class MolecularActivity : Activity() {
             var historial = ""
             var intento = 0
             var logrado = false
-            while (!logrado && intento < 5 && !isFinishing) {
+            while (!logrado && !isFinishing) {
                 intento++
                 val r = runCatching {
                     org.json.JSONObject(askAI(clave, "Diseña: $meta. Si es un mecanismo o láser, especifica componentes, fuentes de energía y modo de activación. Clasifica la dificultad del material en 'facil', 'medio' o 'dificil' según disponibilidad. Devuelve JSON: {material, resistencia_mpa, diametro_mm, complejidad, como, mecanismo: bool}. Intentos anteriores fallidos: $historial", json = true))
