@@ -326,7 +326,13 @@ class StudioActivity : Activity() {
         row("Modelos" to { presets() }, "Deshacer" to { if (undo.isNotEmpty()) store(undo.removeAt(undo.size - 1), false) },
             "Visor GLB" to { startActivity(android.content.Intent(this, GlbActivity::class.java)) }, "Holograma" to { model.holograma = !model.holograma; model.invalidate() }, "Auto giro" to { model.spin = !model.spin; model.invalidate() }, "Planta" to { model.top() }, "Frente" to { model.front() },
             "Guardar" to { save() }, "Abrir" to { load() }, "Exportar STL" to { export() })
-        row("Laboratorio" to { lab() }, "Mover con dedo" to {
+        row("Laboratorio" to { lab() }, "Cargar Molécula" to { 
+            val saved = prefs.getString("ultima_molecula", "")
+            if (saved.isNotEmpty()) { 
+                val parts = saved.split(";").map { "E 10 10 10 0 0 0 0 0" } 
+                store(parts) 
+            } 
+        }, "Mover con dedo" to {
             if (model.onDrag == null) {
                 model.spin = false; model.top()
                 model.onDrag = { dx, dy -> change { it[4] = (it[4].toFloat() + dx).toString(); it[5] = (it[5].toFloat() + dy).toString() } }
