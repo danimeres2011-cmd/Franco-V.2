@@ -120,13 +120,15 @@ class MolecularActivity : Activity() {
         val n = atomos.groupingBy { it.elemento }.eachCount()
         val orden = (listOf("C", "H").filter { "C" in n } + n.keys.sorted()).distinct().filter { it in n }
         val formula = orden.joinToString("") { it + if (n[it]!! > 1) n[it].toString() else "" }
-        val faltan = atomos.sumOf { libres(it) }
-        info.text = aviso ?: if (atomos.isEmpty()) "Elija un elemento para empezar."
-            else "${nombres[formula]?.takeIf { faltan == 0 }?.plus(" · ") ?: ""}$formula · " + if (faltan == 0) "valencias completas" else "incompleta: $faltan enlaces libres"
+        val totalFaltan = atomos.sumOf { libres(it) }
+        val valida = atomos.isNotEmpty() && totalFaltan == 0
+        val estado = if (valida) "valencias completas" else "incompleta: $totalFaltan enlaces libres"
+        info.text = "[Modelo Educativo] ${aviso ?: if (atomos.isEmpty()) "Elija un elemento para empezar." else "${nombres[formula] ?: formula} · $formula · $estado"}"
         vista.invalidate()
     }
 
     private inner class Vista(c: Context) : View(c) {
+        private val valenciaColor = mapOf(0 to Color.RED, 1 to Color.rgb(255, 165, 0), 2 to Color.YELLOW, 3 to Color.GREEN, 4 to Color.BLUE)
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private var giro = 0.5f
         private var incl = 0.3f
@@ -154,7 +156,8 @@ class MolecularActivity : Activity() {
                 c.drawCircle(q.x, q.y, r, p); p.shader = null
                 p.color = Color.BLACK; p.textSize = r * 0.7f; p.textAlign = Paint.Align.CENTER
                 c.drawText(a.elemento, q.x, q.y + r * 0.25f, p)
-                if (a === sel) { p.style = Paint.Style.STROKE; p.color = Tema.AZUL; p.strokeWidth = 6f; c.drawCircle(q.x, q.y, r + 12, p); p.style = Paint.Style.FILL }
+                p.style = Paint.Style.STROKE; p.color = valenciaColor[libres(a).coerceIn(0, 4)] ?: Color.WHITE; p.strokeWidth = 4f; c.drawCircle(q.x, q.y, r + 5, p)
+                if (a === sel) { p.style = Paint.Style.STROKE; p.color = Color.CYAN; p.strokeWidth = 6f; c.drawCircle(q.x, q.y, r + 12, p); p.style = Paint.Style.FILL }
             }
         }
 
