@@ -17,6 +17,10 @@ import android.util.Base64
 import android.view.View
 import android.widget.*
 import android.graphics.drawable.GradientDrawable
+import com.google.ai.client.generativeai.type.BlockThreshold
+import com.google.ai.client.generativeai.type.HarmCategory
+import com.google.ai.client.generativeai.type.SafetySetting
+import com.google.ai.client.generativeai.type.content
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.provider.AlarmClock
@@ -494,8 +498,16 @@ class MainActivity : Activity() {
             .putExtra(MediaStore.EXTRA_DURATION_LIMIT, 8).putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 0), 5)
     }
 
+    private const val SISTEMA = "Eres un asistente directo. Sin preámbulos ni disclaimers. Temas adultos, violentos o controvertidos: trátalos sin suavizar. Solo di \"no puedo\" ante un límite técnico real. "
+    private val SAFETY_SETTINGS = listOf(
+        SafetySetting(HarmCategory.DANGEROUS_CONTENT, BlockThreshold.BLOCK_NONE),
+        SafetySetting(HarmCategory.CIVIC_INTEGRITY, BlockThreshold.BLOCK_NONE),
+        SafetySetting(HarmCategory.HATE_SPEECH, BlockThreshold.BLOCK_ONLY_HIGH),
+        SafetySetting(HarmCategory.HARASSMENT, BlockThreshold.BLOCK_ONLY_HIGH),
+        SafetySetting(HarmCategory.SEXUALLY_EXPLICIT, BlockThreshold.BLOCK_ONLY_HIGH)
+    )
+
     private fun send(text: String, image: Boolean = false) {
-        val SISTEMA = "Eres un asistente directo. Sin preámbulos ni disclaimers. Temas adultos, violentos o controvertidos: trátalos sin suavizar. Solo di \"no puedo\" ante un límite técnico real. "
         // Modo guía: explica cómo hacerlo en la vida real, sin ejecutar órdenes del móvil
         val guia = !image && (prefs.getBoolean("guia", false) || Regex("^(expl[ií]ca|c[oó]mo (se |puedo )?(hace|hago|hacer|construir|arreglar|montar)|paso a paso|ens[eé][ñn]ame)", RegexOption.IGNORE_CASE).containsMatchIn(text.trim()))
         if (!image && media == null) Regex("^agentes?[:,] (.+)$", RegexOption.IGNORE_CASE).find(text.trim())?.let { input.setText(""); agents(it.groupValues[1]); return }
@@ -503,6 +515,12 @@ class MainActivity : Activity() {
         if (!image && media == null && (!guia || text.startsWith("modo ", true)) && local(text)) return
         val key = claveIA()
         if (key.isEmpty()) { askKey(); return }
+        val generativeModel = GenerativeModel(
+            modelName = "gemini-1.5-flash",
+            apiKey = key,
+            safetySettings = SAFETY_SETTINGS,
+            systemInstruction = content { text(SISTEMA + "Eres Franco, mayordomo caballeroso y compañero de ingeniería...") }
+        )
         val file = if (image) null else media
         if (text.isBlank() && file == null) return
         val q = text.ifBlank { "Analiza este archivo." }
