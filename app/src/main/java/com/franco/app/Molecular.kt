@@ -117,12 +117,14 @@ class MolecularActivity : Activity() {
     }
 
     private fun refrescar(aviso: String? = null) {
+        // Modelo Educativo: validación de valencias activa
+        val faltan = atomos.sumOf { libres(it) }
+        val valida = atomos.isNotEmpty() && atomos.all { libres(it) == 0 }
         val n = atomos.groupingBy { it.elemento }.eachCount()
         val orden = (listOf("C", "H").filter { "C" in n } + n.keys.sorted()).distinct().filter { it in n }
         val formula = orden.joinToString("") { it + if (n[it]!! > 1) n[it].toString() else "" }
         val faltan = atomos.sumOf { libres(it) }
-        info.text = aviso ?: if (atomos.isEmpty()) "Elija un elemento para empezar."
-            else "${nombres[formula]?.takeIf { faltan == 0 }?.plus(" · ") ?: ""}$formula · " + if (faltan == 0) "valencias completas" else "incompleta: $faltan enlaces libres"
+        info.text = (if (valida) "[Modelo Educativo] " else "") + (aviso ?: if (atomos.isEmpty()) "Elija un elemento para empezar." else "${nombres[formula]?.takeIf { faltan == 0 }?.plus(" · ") ?: ""}$formula · " + if (faltan == 0) "valencias completas" else "incompleta: $faltan enlaces libres")
         vista.invalidate()
     }
 
