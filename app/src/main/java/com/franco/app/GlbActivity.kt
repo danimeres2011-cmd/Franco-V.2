@@ -83,7 +83,10 @@ class GlbActivity : Activity() {
     }
 
     private fun mostrarGuardados() {
-        val files = filesDir.listFiles { _, name -> name.endsWith(".glb") && name != "ultimo.glb" }.orEmpty()
+        val shared = getSharedPreferences("franco", MODE_PRIVATE).getString("moleculas", "{}")
+        val json = org.json.JSONObject(shared.orEmpty())
+        val files = filesDir.listFiles { _, name -> name.endsWith(".glb") && name != "ultimo.glb" }.orEmpty().toMutableList()
+        val names = files.map { it.nameWithoutExtension }.toMutableList()
         if (files.isEmpty()) {
             Toast.makeText(this, "No hay modelos guardados", Toast.LENGTH_SHORT).show()
             return

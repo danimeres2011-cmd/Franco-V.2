@@ -98,6 +98,7 @@ class MolecularActivity : Activity() {
         val nombre = (nombres[formula] ?: formula) + " · " + formula
         val todas = guardadas().put(nombre, datos)
         getSharedPreferences("franco", MODE_PRIVATE).edit().putString("moleculas", todas.toString()).apply()
+        getSharedPreferences("franco", MODE_PRIVATE).edit().putString("mol_$nombre", datos).apply()
         return "Guardada: $nombre"
     }
 
