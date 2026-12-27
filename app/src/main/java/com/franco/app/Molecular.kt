@@ -91,15 +91,16 @@ class MolecularActivity : Activity() {
 
     private fun guardadas() = org.json.JSONObject(getSharedPreferences("franco", MODE_PRIVATE).getString("moleculas", "{}").orEmpty())
 
-    private fun guardarMolecula(): String {
+    private fun guardarMolecula(nombreCustom: String? = null): String {
         if (atomos.isEmpty()) return "No hay átomos que guardar."
         val datos = atomos.joinToString(";") { "${it.elemento},${it.x},${it.y},${it.z},${atomos.indexOf(it.padre)},${it.orden}" }
         val formula = atomos.groupingBy { it.elemento }.eachCount().toSortedMap().entries.joinToString("") { it.key + if (it.value > 1) it.value.toString() else "" }
         val nombre = (nombres[formula] ?: formula) + " · " + formula
-        val todas = guardadas().put(nombre, datos)
+        val nombreFinal = nombreCustom ?: nombre
+        val todas = guardadas().put(nombreFinal, datos)
         getSharedPreferences("franco", MODE_PRIVATE).edit().putString("moleculas", todas.toString()).apply()
         getSharedPreferences("franco", MODE_PRIVATE).edit().putString("ultima_molecula", datos).apply()
-        return "Guardada: $nombre"
+        return "Guardada: $nombreFinal"
     }
 
     private fun biblioteca() {
@@ -201,7 +202,11 @@ class MolecularActivity : Activity() {
                 }
             }, "Completar H" to { atomos.toList().forEach { a -> repeat(libres(a)) { agregar("H", a) } }; null },
                 "Borrar todo" to { atomos.clear(); sel = null; null }))
-            addView(fila("Guardar molécula" to { guardarMolecula() }, "Mi biblioteca" to { biblioteca(); null }, "Tabla periódica" to { tablaPeriodica { s -> refrescar(if (s in valencia) agregar(s) else "El constructor aún no admite $s.") }; null }))
+            addView(fila("Guardar" to { 
+            val field = EditText(this)
+            android.app.AlertDialog.Builder(this).setTitle("Nombre para guardar").setView(field).setPositiveButton("OK") { _, _ -> guardarMolecula(field.text.toString()) }.show()
+            null 
+        }, "Biblioteca" to { biblioteca(); null }, "Tabla" to { tablaPeriodica { s -> refrescar(if (s in valencia) agregar(s) else "El constructor aún no admite $s.") }; null }))
         })
         refrescar()
     }

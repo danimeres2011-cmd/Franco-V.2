@@ -283,7 +283,7 @@ class StudioActivity : Activity() {
     private fun move(axis: Int, d: Float) = change { it[axis] = (it[axis].toFloat() + d).toString() }
     private fun size(axis: List<Int>, k: Float) = change { f -> axis.forEach { f[it] = (f[it].toFloat() * k).toString() } }
 
-    private fun save() {
+    private fun saveDesign() {
         val field = EditText(this)
         AlertDialog.Builder(this).setTitle("Nombre del diseño").setView(field).setPositiveButton("Guardar") { _, _ ->
             val all = JSONObject(prefs.getString("designs", "{}").orEmpty())
@@ -325,7 +325,7 @@ class StudioActivity : Activity() {
             "Borrar" to { store(parts().filterIndexed { i, _ -> i != selected }) })
         row("Modelos" to { presets() }, "Deshacer" to { if (undo.isNotEmpty()) store(undo.removeAt(undo.size - 1), false) },
             "Visor GLB" to { startActivity(android.content.Intent(this, GlbActivity::class.java)) }, "Holograma" to { model.holograma = !model.holograma; model.invalidate() }, "Auto giro" to { model.spin = !model.spin; model.invalidate() }, "Planta" to { model.top() }, "Frente" to { model.front() },
-            "Guardar" to { save() }, "Abrir" to { load() }, "Exportar STL" to { export() })
+            "Guardar" to { saveDesign() }, "Abrir" to { load() }, "Exportar STL" to { export() })
         row("Laboratorio" to { lab() }, "Cargar Molécula" to { 
             val saved = prefs.getString("ultima_molecula", "")
             if (saved.isNotEmpty()) { 
