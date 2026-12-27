@@ -65,6 +65,11 @@ class GlbActivity : Activity() {
         }
         root.addView(included)
         root.addView(open)
+        val saved = Button(this)
+        saved.text = "Modelos guardados"
+        saved.setTextColor(Color.CYAN)
+        saved.setOnClickListener { mostrarGuardados() }
+        root.addView(saved)
         val ask = Button(this)
         ask.text = "Pedir un modelo a la IA"
         ask.setTextColor(Color.CYAN)
@@ -73,6 +78,24 @@ class GlbActivity : Activity() {
         setContentView(root)
         val last = File(filesDir, "ultimo.glb")
         if (last.exists()) show(last.readBytes())
+    }
+
+    private fun mostrarGuardados() {
+        val files = filesDir.listFiles { _, name -> name.endsWith(".glb") && name != "ultimo.glb" }.orEmpty()
+        if (files.isEmpty()) {
+            Toast.makeText(this, "No hay modelos guardados", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val names = files.map { it.nameWithoutExtension }.toTypedArray()
+        android.app.AlertDialog.Builder(this).setTitle("Mis Modelos").setItems(names) { _, i ->
+            show(files[i].readBytes())
+            File(filesDir, "ultimo.glb").writeBytes(files[i].readBytes())
+        }.show()
+    }
+
+    private fun guardarModelo(nombre: String, bytes: ByteArray) {
+        File(filesDir, "$nombre.glb").writeBytes(bytes)
+        Toast.makeText(this, "Guardado como $nombre", Toast.LENGTH_SHORT).show()
     }
 
     private fun askModel() {
@@ -132,6 +155,12 @@ class GlbActivity : Activity() {
                 Toast.makeText(this, "El modelo supera 60 MB.", Toast.LENGTH_LONG).show()
             } else if (show(bytes)) {
                 File(filesDir, "ultimo.glb").writeBytes(bytes)
+                val field = android.widget.EditText(this)
+                android.app.AlertDialog.Builder(this).setTitle("Guardar modelo").setMessage("Nombre:").setView(field)
+                    .setPositiveButton("Guardar") { _, _ ->
+                        val n = field.text.toString().trim()
+                        if (n.isNotEmpty()) guardarModelo(n, bytes)
+                    }.setNegativeButton("No", null).show()
             }
         } catch (e: Exception) {
             Toast.makeText(this, "No pude abrirlo: ${e.message}", Toast.LENGTH_LONG).show()
