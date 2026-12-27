@@ -396,9 +396,23 @@ class StudioActivity : Activity() {
                 val useBetter = better != null && (better.optJSONArray("piezas")?.length() ?: 0) >= draft.getJSONArray("piezas").length() / 2
                 val json = if (useBetter) better!! else draft
                 val list = json.getJSONArray("piezas")
-                val good = (0 until list.length()).map { list.getString(it).trim().replace(Regex("\\s+"), " ") }.filter { valid(it) }.take(120)
+                fun limpiar(a: org.json.JSONArray) = (0 until a.length()).map { a.getString(it).trim().replace(Regex("\\s+"), " ") }.filter { valid(it) }.take(120)
+                var good = limpiar(list)
+                var sueltas = piezasSueltas(good)
+                var vuelta = 0
+                while (sueltas.isNotEmpty() && vuelta < 3) {
+                    vuelta++
+                    val aviso = "Franco: ${sueltas.size} piezas sueltas, corrección $vuelta de 3…"
+                    runOnUiThread { reply.text = aviso }
+                    val fix = runCatching {
+                        limpiar(JSONObject(askAI(key, prompt + "\nEstas piezas flotan: " + sueltas.map { good[it] } + ". Corrige solo lo necesario para que toquen el resto y devuelve el diseño completo: " + good, json = true)).getJSONArray("piezas"))
+                    }.getOrNull() ?: break
+                    val restantes = piezasSueltas(fix)
+                    if (fix.size < good.size * 3 / 4 || restantes.size >= sueltas.size) break
+                    good = fix; sueltas = restantes
+                }
                 require(good.isNotEmpty()) { json.optString("respuesta").ifBlank { "No recibí piezas válidas." } }
-                good to json.optString("respuesta")
+                good to json.optString("respuesta") + if (sueltas.isEmpty()) "" else " Aviso: quedan ${sueltas.size} piezas sueltas."
             }
             runOnUiThread {
                 building = false

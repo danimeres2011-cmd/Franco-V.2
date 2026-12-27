@@ -34,13 +34,57 @@ class MolecularActivity : Activity() {
             val d = parte.split(".")
             if (d.size == 1) agregar(d[0], null) else { agregar(d[0], atomos[d[1].toInt()]); atomos.last().orden = d[2].toInt() }
         }
+        // El CO2 es lineal: el segundo oxígeno va opuesto al primero
+        if (receta.startsWith("C O.0.2 O.0.2")) atomos[2] = Atomo("O", -atomos[1].x, -atomos[1].y, -atomos[1].z, atomos[0], 2)
         sel = atomos.first()
+    }
+
+    private val conocidos = mapOf("H2O" to "O–H 96 pm, ángulo 104,5°", "CO2" to "C=O 116 pm, ángulo 180°", "CH4" to "C–H 109 pm, ángulo 109,5°",
+        "H3N" to "N–H 101 pm, ángulo 107°", "O2" to "O=O 121 pm", "N2" to "N≡N 110 pm", "H2" to "H–H 74 pm")
+
+    private fun ofrecerGuardar() {
+        android.app.AlertDialog.Builder(this).setTitle("¿Guardar en la biblioteca?")
+            .setPositiveButton("Guardar") { _, _ -> refrescar(guardarMolecula()) }
+            .setNegativeButton("Ahora no", null).show()
+    }
+
+    private fun alTaller() {
+        if (atomos.isEmpty()) { refrescar("Cree o abra antes una molécula."); return }
+        moleculaAlTaller(atomos.map { it.elemento }, atomos.map { floatArrayOf(it.x, it.y, it.z) }, atomos.map { atomos.indexOf(it.padre) })
+    }
+
+    private fun alAutonomo() {
+        if (atomos.isEmpty()) { refrescar("Cree o abra antes una molécula."); return }
+        val lista = atomos.joinToString(", ") { it.elemento }
+        startActivity(android.content.Intent(this, ConstructorActivity::class.java).putExtra("pedido", "un modelo educativo grande de una molécula con estos átomos unidos: $lista"))
+    }
+
+    private fun materiales() {
+        val texto = getSharedPreferences("franco", MODE_PRIVATE).getString("materiales", "").orEmpty()
+        val lista = texto.lines().filter { it.isNotBlank() }
+        android.app.AlertDialog.Builder(this).setTitle(if (lista.isEmpty()) "Sin materiales guardados" else "Materiales (toca para usar en Autónomo)")
+            .setItems(lista.toTypedArray()) { _, i ->
+                startActivity(android.content.Intent(this, ConstructorActivity::class.java).putExtra("pedido", "un prototipo de prueba para este material: " + lista[i]))
+            }.show()
+    }
+
+    private fun resultado(meta: String, linea: String, logrado: Boolean) {
+        if (isFinishing) return
+        val prueba = { probarHilo(logrado, linea) }
+        if (!logrado) { prueba(); return }
+        android.app.AlertDialog.Builder(this).setTitle("¿Guardar el material?").setMessage(linea)
+            .setPositiveButton("Guardar y probar") { _, _ ->
+                val prefs = getSharedPreferences("franco", MODE_PRIVATE)
+                prefs.edit().putString("materiales", prefs.getString("materiales", "").orEmpty() + meta.replace('\n', ' ') + " | " + linea + "\n").apply()
+                prueba()
+            }
+            .setNegativeButton("Solo probar") { _, _ -> prueba() }.show()
     }
 
     private fun pedido(texto: String) {
         val t = java.text.Normalizer.normalize(texto.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
         val receta = recetas.keys.filter { Regex("\\b$it\\b").containsMatchIn(t) }.maxByOrNull { it.length }
-        if (receta != null && t.split(" ").size <= receta.split(" ").size + 3) { construir(recetas.getValue(receta)); refrescar() }
+        if (receta != null && t.split(" ").size <= receta.split(" ").size + 3) { construir(recetas.getValue(receta)); refrescar(); ofrecerGuardar() }
         else if (t.isNotBlank()) disenar(texto)
     }
 
@@ -54,6 +98,7 @@ class MolecularActivity : Activity() {
             var historial = ""
             var intento = 0
             var logrado = false
+            var ultima = ""
             while (!logrado && intento < 5 && !isFinishing) {
                 intento++
                 val r = runCatching {
@@ -66,9 +111,11 @@ class MolecularActivity : Activity() {
                 val linea = "Intento $intento: ${r.optString("material")}, ${mpa} MPa, ${mm} mm" +
                     (if (kg != null) " → rompe a %.1f kg".format(soporta) + if (logrado) " ✔" else " ✘ (se exige el triple)" else "")
                 historial += "$linea; "
+                ultima = linea
                 val como = r.optString("como")
                 runOnUiThread { registro.append("\n$linea" + if (logrado) "\n$como\nCálculo teórico: hay que ensayarlo antes de confiar en él." else "") }
             }
+            if (kg != null && ultima.isNotEmpty()) runOnUiThread { resultado(meta, ultima, logrado) }
             if (!logrado) runOnUiThread { registro.append("\nNo se logró un diseño válido.") }
         }.start()
     }
@@ -123,7 +170,8 @@ class MolecularActivity : Activity() {
         val totalFaltan = atomos.sumOf { libres(it) }
         val valida = atomos.isNotEmpty() && totalFaltan == 0
         val estado = if (valida) "valencias completas" else "incompleta: $totalFaltan enlaces libres"
-        info.text = "[Modelo Educativo] ${aviso ?: if (atomos.isEmpty()) "Elija un elemento para empezar." else "${nombres[formula] ?: formula} · $formula · $estado"}"
+        val dato = conocidos[formula]?.let { "\nDato conocido: $it. El dibujo 3D es aproximado." } ?: "\nGeometría aproximada, sin datos medidos."
+        info.text = "[Modelo Educativo] ${aviso ?: if (atomos.isEmpty()) "Elija un elemento para empezar." else "${nombres[formula] ?: formula} · $formula · $estado$dato"}"
         vista.invalidate()
     }
 
@@ -201,6 +249,7 @@ class MolecularActivity : Activity() {
             }, "Completar H" to { atomos.toList().forEach { a -> repeat(libres(a)) { agregar("H", a) } }; null },
                 "Borrar todo" to { atomos.clear(); sel = null; null }))
             addView(fila("Guardar molécula" to { guardarMolecula() }, "Mi biblioteca" to { biblioteca(); null }, "Tabla periódica" to { tablaPeriodica { s -> refrescar(if (s in valencia) agregar(s) else "El constructor aún no admite $s.") }; null }))
+            addView(fila("Usar en 3D" to { alTaller(); null }, "Usar en Autónomo" to { alAutonomo(); null }, "Materiales" to { materiales(); null }))
         })
         refrescar()
     }
