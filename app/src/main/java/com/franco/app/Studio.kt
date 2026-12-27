@@ -361,6 +361,32 @@ class StudioActivity : Activity() {
 
     private lateinit var reply: TextView
     private var building = false
+    private var simulando = false
+
+    private fun simularMaterial(material: String, props: Map<String, Double>, objetivo: Double) {
+        if (simulando) return
+        simulando = true
+        reply.text = "Simulación educativa: no demuestra que funcione en la vida real. Iniciando pruebas..."
+        Thread {
+            var exito = false
+            var intentos = 0
+            var historial = ""
+            while (!exito && intentos < 5) {
+                intentos++
+                val res = runCatching { askAI(claveIA(), "Simula un hilo de $material con propiedades: $props. Prueba de carga con objetivo $objetivo kg. Si falla, indica el motivo y ajusta una propiedad (viscosidad, resistencia, elasticidad, pegajosidad, secado). Devuelve JSON: {exito: bool, motivo: string, ajustes: {propiedad: valor}}", json = true) }.getOrNull()
+                val obj = res?.let { org.json.JSONObject(it) }
+                if (obj?.optBoolean("exito") == true) {
+                    exito = true
+                } else {
+                    historial += "Intento $intentos: ${obj?.optString("motivo")}; "
+                }
+            }
+            runOnUiThread {
+                simulando = false
+                reply.text = (if (exito) "✔" else "✘") + " $material: " + (if (exito) "Prueba exitosa." else "Fallido tras 5 intentos. $historial") + "\nSimulación educativa: no demuestra que funcione en la vida real."
+            }
+        }.start()
+    }
 
     override fun onActivityResult(code: Int, result: Int, data: android.content.Intent?) {
         super.onActivityResult(code, result, data)

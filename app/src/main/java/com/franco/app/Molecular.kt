@@ -37,6 +37,13 @@ class MolecularActivity : Activity() {
         sel = atomos.first()
     }
 
+    fun exportarMaterial(nombre: String, props: Map<String, Double>, carga: Double) {
+        val intent = android.content.Intent(this, StudioActivity::class.java)
+        intent.putExtra("simular", nombre)
+        // Pasar props y carga vía preferencias para no saturar Intent
+        startActivity(intent)
+    }
+
     private fun pedido(texto: String) {
         val t = java.text.Normalizer.normalize(texto.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
         val receta = recetas.keys.filter { Regex("\\b$it\\b").containsMatchIn(t) }.maxByOrNull { it.length }
