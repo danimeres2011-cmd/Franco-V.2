@@ -71,6 +71,10 @@ class GlbActivity : Activity() {
         saved.text = "Modelos guardados"
         saved.setTextColor(Color.CYAN)
         saved.setOnClickListener { mostrarGuardados() }
+        val biblio = Button(this)
+        biblio.text = "Moléculas guardadas"
+        biblio.setTextColor(Color.CYAN)
+        biblio.setOnClickListener { mostrarMoleculasBiblioteca() }
         root.addView(saved)
         val ask = Button(this)
         ask.text = "Pedir un modelo a la IA"
@@ -80,6 +84,16 @@ class GlbActivity : Activity() {
         setContentView(root)
         val last = File(filesDir, "ultimo.glb")
         if (last.exists()) show(last.readBytes())
+    }
+
+    private fun mostrarMoleculasBiblioteca() {
+        val todas = MolecularActivity.bibliotecaGuardada(this)
+        val keys = todas.keys().asSequence().toList()
+        if (keys.isEmpty()) { Toast.makeText(this, "Biblioteca vacía", Toast.LENGTH_SHORT).show(); return }
+        android.app.AlertDialog.Builder(this).setTitle("Mis Moléculas").setItems(keys.toTypedArray()) { _, i ->
+            val datos = todas.getString(keys[i])
+            startActivity(android.content.Intent(this, MolecularActivity::class.java).putExtra("cargar", datos))
+        }.show()
     }
 
     private fun mostrarGuardados() {

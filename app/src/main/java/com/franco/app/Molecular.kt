@@ -91,6 +91,8 @@ class MolecularActivity : Activity() {
 
     private fun guardadas() = org.json.JSONObject(getSharedPreferences("franco", MODE_PRIVATE).getString("moleculas", "{}").orEmpty())
 
+    companion object { fun bibliotecaGuardada(ctx: Context) = org.json.JSONObject(ctx.getSharedPreferences("franco", MODE_PRIVATE).getString("moleculas", "{}").orEmpty()) }
+
     private fun guardarMolecula(): String {
         if (atomos.isEmpty()) return "No hay átomos que guardar."
         val datos = atomos.joinToString(";") { "${it.elemento},${it.x},${it.y},${it.z},${atomos.indexOf(it.padre)},${it.orden}" }
@@ -102,7 +104,7 @@ class MolecularActivity : Activity() {
     }
 
     private fun biblioteca() {
-        val todas = guardadas()
+        val todas = MolecularActivity.bibliotecaGuardada(this)
         val lista = todas.keys().asSequence().toList()
         android.app.AlertDialog.Builder(this).setTitle(if (lista.isEmpty()) "Biblioteca vacía" else "Mi biblioteca")
             .setItems(lista.toTypedArray()) { _, i ->
