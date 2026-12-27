@@ -64,7 +64,11 @@ fun Activity.command(text: String): String? {
         val found = listOf("memory", "projects", "scans", "history").flatMap { prefs.getString(it, "").orEmpty().split("\\n", "\n", "},{") }.filter { it.contains(q, true) }.take(5)
         return if (found.isEmpty()) "No encontré nada sobre $q." else found.joinToString("\n") { it.take(200) }
     }
-    return when (t) {
+    if (t.startsWith("construye ") || t.startsWith("crea mecanismo ")) {
+            val intent = Intent(this, ConstructorActivity::class.java).putExtra("pedido", t.substringAfter(" "))
+            startActivity(intent); return "Iniciando ensamblaje de: ${t.substringAfter(" ")}."
+        }
+        return when (t) {
         "sube el volumen", "sube volumen" -> { volume(AudioManager.ADJUST_RAISE); "Hecho." }
         "baja el volumen", "baja volumen" -> { volume(AudioManager.ADJUST_LOWER); "Hecho." }
         "silencia" -> { volume(AudioManager.ADJUST_MUTE); "En silencio." }

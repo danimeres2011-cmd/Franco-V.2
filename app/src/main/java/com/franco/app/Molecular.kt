@@ -57,7 +57,7 @@ class MolecularActivity : Activity() {
             while (!logrado && intento < 5 && !isFinishing) {
                 intento++
                 val r = runCatching {
-                    org.json.JSONObject(askAI(clave, "Diseña de forma teórica y segura: $meta. Usa materiales reales y resistencias publicadas. Devuelve solo JSON con material (texto), resistencia_mpa (número), diametro_mm (número), como (texto breve). Intentos anteriores fallidos: $historial", json = true))
+                    org.json.JSONObject(askAI(clave, "Diseña: $meta. Si es un mecanismo o láser, especifica componentes, fuentes de energía y modo de activación. Clasifica la dificultad del material en 'facil', 'medio' o 'dificil' según disponibilidad. Devuelve JSON: {material, resistencia_mpa, diametro_mm, complejidad, como, mecanismo: bool}. Intentos anteriores fallidos: $historial", json = true))
                 }.getOrElse { e -> runOnUiThread { registro.append("\nError: ${e.message}") }; null } ?: break
                 val mpa = r.optDouble("resistencia_mpa", 0.0)
                 val mm = r.optDouble("diametro_mm", 0.0)
