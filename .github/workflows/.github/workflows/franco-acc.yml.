@@ -1,0 +1,60 @@
+
+name: Franco ACC - Autonomous Changes
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Instrucción para Franco ACC"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PAT_PR }}
+
+      - name: Execute Franco ACC
+        env:
+          USER_PROMPT: ${{ inputs.prompt }}
+        run: |
+          echo "Aquí debe ejecutarse el agente."
+          echo "Debe modificar archivos del workspace."
+          echo "No debe ejecutar git push."
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Tests
+        run: npm test --if-present
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.PAT_PR }}
+          branch: franco-acc/${{ github.run_id }}
+          base: main
+          title: "Franco ACC - Automated changes"
+          body: |
+            Cambios generados por Franco ACC.
+            Revisar código, pruebas y diferencias antes de aprobar.
+          commit-message: "feat: automated Franco ACC changes"
+          delete-branch: true
