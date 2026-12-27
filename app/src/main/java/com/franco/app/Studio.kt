@@ -37,8 +37,8 @@ fun triangles(part: String): List<FloatArray> {
     val f = normalize(part).split(" ")
     val n = f.drop(1).map { it.toFloat() }
     val type = f[0]
-    val sides = when (type) { "B", "P" -> 4; "H" -> 6; "G" -> 48; else -> 32 }
-    val arc = (0..12).map { -Math.PI / 2 + it * Math.PI / 12 }
+    val sides = when (type) { "B", "P" -> 4; "H" -> 6; "G" -> 64; else -> 64 }
+    val arc = (0..24).map { -Math.PI / 2 + it * Math.PI / 24 }
     val profile: List<Pair<Double, Double>> = when (type) {
         "N", "P" -> listOf(0.0 to 0.0, 1.0 to 0.0, 0.0 to 1.0)
         "E" -> arc.map { cos(it) to (sin(it) + 1) / 2 }
@@ -152,7 +152,7 @@ class Model(c: Context) : View(c) {
             for (v in 0..2) {
                 for (n in vecinas.getValue(clave(mesh[i].first, v))) {
                     val d = n[0] * propia[0] + n[1] * propia[1] + n[2] * propia[2]
-                    if (abs(d) > 0.76f) for (e in 0..2) r[v * 3 + e] += if (d < 0) -n[e] else n[e]
+                    if (d > 0.6f) for (e in 0..2) r[v * 3 + e] += n[e]
                 }
                 unitario(r, v * 3)
             }
@@ -216,7 +216,7 @@ class Model(c: Context) : View(c) {
                 val difusa = maxOf(0f, signo * punto(n, v * 3, luz))
                 val cielo = 0.5f + 0.5f * signo * n[v * 3 + 2]
                 val canto = 1f - minOf(1f, abs(punto(n, v * 3, vista)))
-                val brillo = maxOf(0f, signo * punto(n, v * 3, medio)).pow(40) * 190f
+                val brillo = maxOf(0f, signo * punto(n, v * 3, medio)).pow(64) * 220f
                 val l = 0.16f + 0.68f * difusa + 0.22f * cielo
                 fun c8(x: Int, reflejo: Float) = (x * l + brillo + canto * canto * canto * reflejo).toInt().coerceIn(0, 255)
                 xy[pos] = p[v][0]; xy[pos + 1] = p[v][1]
