@@ -135,7 +135,7 @@ class GlbActivity : Activity() {
         }.show()
     }
 
-    private fun show(bytes: ByteArray): Boolean {
+    private fun show(bytes: ByteArray, callback: ((String) -> Unit)? = null): Boolean {
         if (bytes.size < 12 || String(bytes, 0, 4) != "glTF") {
             Toast.makeText(this, "Ese archivo no es un GLB válido.", Toast.LENGTH_LONG).show()
             return false
@@ -145,6 +145,7 @@ class GlbActivity : Activity() {
         buffer.flip()
         viewer.loadModelGlb(buffer)
         viewer.transformToUnitCube()
+        callback?.invoke("Modelo cargado: dimensiones calculadas aproximadamente a escala unitaria.")
         return true
     }
 

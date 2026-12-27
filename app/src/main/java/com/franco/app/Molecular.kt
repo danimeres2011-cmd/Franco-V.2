@@ -11,7 +11,7 @@ import kotlin.math.*
 
 /** Constructor molecular con valencias comunes de átomos neutros. La geometría es esquemática. */
 class MolecularActivity : Activity() {
-    private class Atomo(val elemento: String, val x: Float, val y: Float, val z: Float, val padre: Atomo?, var orden: Int = 1)
+    private class Atomo(val elemento: String, val x: Float, val y: Float, val z: Float, val padre: Atomo?, var orden: Int = 1, val esConocido: Boolean = true)
     private val valencia = mapOf("C" to 4, "N" to 3, "O" to 2, "H" to 1, "F" to 1, "Cl" to 1,
         "He" to 0, "Ne" to 0, "Ar" to 0, "Na" to 1, "K" to 1, "Br" to 1, "Mg" to 2, "Ca" to 2, "B" to 3, "P" to 3, "Si" to 4, "S" to 2)
     private val colores = mapOf("C" to Color.DKGRAY, "N" to Color.rgb(60, 90, 255), "O" to Color.RED, "H" to Color.LTGRAY, "F" to Color.GREEN, "Cl" to Color.rgb(40, 170, 60))
@@ -86,7 +86,7 @@ class MolecularActivity : Activity() {
         if (libres(base) < 1) return "${base.elemento} ya tiene todos sus enlaces."
         val d = listOf(-1f, 1f).flatMap { i -> listOf(-1f, 1f).flatMap { j -> listOf(-1f, 1f).map { k -> floatArrayOf(i, j, k) } } }
         val mejor = d.maxByOrNull { v -> atomos.minOf { (it.x - base.x - v[0]).pow(2) + (it.y - base.y - v[1]).pow(2) + (it.z - base.z - v[2]).pow(2) } }!!
-        atomos.add(Atomo(e, base.x + mejor[0], base.y + mejor[1], base.z + mejor[2], base)); return null
+        atomos.add(Atomo(e, base.x + mejor[0], base.y + mejor[1], base.z + mejor[2], base, 1, false)); return null
     }
 
     private fun guardadas() = org.json.JSONObject(getSharedPreferences("franco", MODE_PRIVATE).getString("moleculas", "{}").orEmpty())
@@ -149,6 +149,8 @@ class MolecularActivity : Activity() {
                 val madre = puntos.firstOrNull { it.first === a.padre } ?: continue
                 p.shader = null; p.color = Color.WHITE; p.strokeWidth = 7f
                 for (k in 0 until a.orden) { val s = (k - (a.orden - 1) / 2f) * 18; c.drawLine(q.x + s, q.y + s, madre.second.x + s, madre.second.y + s, p) }
+                val dist = hypot(a.x - madre.first.x, hypot(a.y - madre.first.y, a.z - madre.first.z))
+                p.color = if (a.esConocido) Color.GRAY else Color.YELLOW; p.textSize = 24f; c.drawText("%.1f Å".format(dist * 1.5), (q.x + madre.second.x) / 2, (q.y + madre.second.y) / 2, p)
             }
             for ((a, q, _) in puntos) {
                 val r = escala * if (a.elemento == "H") 0.3f else 0.45f
