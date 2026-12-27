@@ -34,7 +34,7 @@ class ConstructorActivity : Activity() {
         val fallos = mutableListOf<String>()
         if (p.isEmpty() || p.size > 60) return listOf("Debe haber entre 1 y 60 piezas")
         if (p.any { q -> listOf("dx", "dy", "dz").any { q.getDouble(it) <= 0 || q.getDouble(it) > 10000 } }) return listOf("Hay dimensiones no válidas")
-        fun toca(a: JSONObject, b: JSONObject) = listOf("x" to "dx", "y" to "dy", "z" to "dz").all { (c, s) -> abs(v(a, c) - v(b, c)) <= (v(a, s) + v(b, s)) / 2 + 5f }
+        fun toca(a: JSONObject, b: JSONObject) = listOf("x" to "dx", "y" to "dy", "z" to "dz").all { (c, s) -> abs(v(a, c) - v(b, c)) <= (v(a, s) + v(b, s)) / 2 + 0.1f }
         val unidas = mutableSetOf(0)
         var antes = 0
         while (antes != unidas.size) { antes = unidas.size; for (i in p.indices) if (i !in unidas && unidas.any { toca(p[i], p[it]) }) unidas.add(i) }
