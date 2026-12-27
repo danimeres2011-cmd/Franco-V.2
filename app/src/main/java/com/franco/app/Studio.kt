@@ -216,8 +216,8 @@ class Model(c: Context) : View(c) {
                 val difusa = maxOf(0f, signo * punto(n, v * 3, luz))
                 val cielo = 0.5f + 0.5f * signo * n[v * 3 + 2]
                 val canto = 1f - minOf(1f, abs(punto(n, v * 3, vista)))
-                val brillo = maxOf(0f, signo * punto(n, v * 3, medio)).pow(40) * 190f
-                val l = 0.16f + 0.68f * difusa + 0.22f * cielo
+                val brillo = maxOf(0f, signo * punto(n, v * 3, medio)).pow(60) * 220f
+                val l = 0.12f + 0.72f * difusa + 0.16f * cielo
                 fun c8(x: Int, reflejo: Float) = (x * l + brillo + canto * canto * canto * reflejo).toInt().coerceIn(0, 255)
                 xy[pos] = p[v][0]; xy[pos + 1] = p[v][1]
                 tonos[pos / 2] = Color.rgb(c8(Color.red(base), 90f), c8(Color.green(base), 120f), c8(Color.blue(base), 160f))
@@ -227,7 +227,7 @@ class Model(c: Context) : View(c) {
         paint.style = Paint.Style.FILL; paint.color = Color.WHITE
         if (holograma) for (n in 0 until pos / 2) {
             val luzN = (Color.red(tonos[n]) + Color.green(tonos[n]) + Color.blue(tonos[n])) / 3
-            tonos[n] = Color.argb(150, luzN / 6, minOf(255, luzN + 60), 255)
+            tonos[n] = Color.argb(180, luzN / 4, minOf(255, luzN + 80), 255)
         }
         if (pos > 0) c.drawVertices(Canvas.VertexMode.TRIANGLES, pos, xy, 0, null, 0, tonos, 0, null, 0, 0, paint)
         if (holograma) {
