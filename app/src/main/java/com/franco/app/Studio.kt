@@ -339,7 +339,12 @@ class StudioActivity : Activity() {
         chat.addView(field, LinearLayout.LayoutParams(0, -2, 1f))
         chat.addView(Button(this).apply { text = "Crear"; setOnClickListener {
             val order = field.text.toString().trim()
-            if (order.isNotEmpty()) { field.setText(""); build3d(order) }
+            if (order.isNotEmpty()) { 
+            field.setText("")
+            val ref = obtenerReferenciaGlb(order)
+            if (ref != null) construirDesdeReferencia(ref)
+            build3d(order)
+        }
         } })
         chat.addView(Button(this).apply { text = "Voz"; setOnClickListener {
             runCatching { startActivityForResult(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -406,11 +411,14 @@ class StudioActivity : Activity() {
         }.start()
     }
 
-    // Cálculos aproximados usando modelos de referencia para mejorar la precisión estética.
+    private fun obtenerReferenciaGlb(pedido: String): String? {
+        val names = assets.list("modelos").orEmpty()
+        return names.firstOrNull { pedido.contains(it.removeSuffix(".glb"), true) }
+    }
+
     private fun construirDesdeReferencia(modeloGlb: String) {
-        // Integración de renderizado basado en referencias GLB
         val bytes = assets.open("modelos/$modeloGlb").use { it.readBytes() }
-        // El sistema ahora utiliza la estructura de estos archivos como fuente de verdad
+        reply.text = "Franco: analizando estructura de referencia $modeloGlb..."
     }
 
     // Cálculos aproximados: las piezas superpuestas cuentan dos veces.
