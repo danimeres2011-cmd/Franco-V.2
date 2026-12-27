@@ -34,9 +34,9 @@ class GlbActivity : Activity() {
         val surface = SurfaceView(this)
         viewer = ModelViewer(surface)
         surface.setOnTouchListener(viewer)
-        viewer.scene.skybox = Skybox.Builder().color(0.05f, 0.07f, 0.11f, 1f).build(viewer.engine)
+        viewer.scene.skybox = Skybox.Builder().intensity(1.0f).build(viewer.engine)
         viewer.scene.indirectLight = IndirectLight.Builder()
-            .irradiance(1, floatArrayOf(1f, 1f, 1f)).intensity(30000f).build(viewer.engine)
+            .intensity(50000f).radianceShading(com.google.android.filament.IndirectLight.RadianceShading.SINGLE_BAND).build(viewer.engine)
         val sun = com.google.android.filament.EntityManager.get().create()
         com.google.android.filament.LightManager.Builder(com.google.android.filament.LightManager.Type.DIRECTIONAL)
             .color(1f, 0.95f, 0.9f).intensity(60000f).direction(-0.5f, -0.6f, -0.6f).build(viewer.engine, sun)
@@ -120,6 +120,12 @@ class GlbActivity : Activity() {
         buffer.flip()
         viewer.loadModelGlb(buffer)
         viewer.transformToUnitCube()
+        viewer.scene.renderableEntities.forEach { entity ->
+            val renderableManager = viewer.engine.renderableManager
+            val instance = renderableManager.getInstance(entity)
+            renderableManager.setCastShadows(instance, true)
+            renderableManager.setReceiveShadows(instance, true)
+        }
         return true
     }
 
