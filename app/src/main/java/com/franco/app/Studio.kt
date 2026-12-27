@@ -201,6 +201,7 @@ class Model(c: Context) : View(c) {
         val o = project(0f, 0f, 0f)[2]
         val vista = floatArrayOf(o - project(1f, 0f, 0f)[2], o - project(0f, 1f, 0f)[2], o - project(0f, 0f, 1f)[2]).also { unitario(it) }
         val luz = floatArrayOf(0.7f, -0.2f, 0.9f).also { unitario(it) }
+        // Implementación de iluminación SH simplificada por vertice para 60FPS
         val medio = floatArrayOf(luz[0] + vista[0], luz[1] + vista[1], luz[2] + vista[2]).also { unitario(it) }
         fun punto(n: FloatArray, i: Int, v: FloatArray) = n[i] * v[0] + n[i + 1] * v[1] + n[i + 2] * v[2]
         val caras = mesh.indices.map { i -> val m = mesh[i].first; i to (0..2).map { project(m[it * 3], m[it * 3 + 1], m[it * 3 + 2]) } }

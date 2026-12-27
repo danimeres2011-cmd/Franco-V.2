@@ -143,6 +143,9 @@ class GlbActivity : Activity() {
         val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
         buffer.put(bytes)
         buffer.flip()
+        val source = viewer.assetLoader.createAsset(buffer)
+        viewer.assetLoader.releaseSource(source)
+        viewer.asset = source
         viewer.loadModelGlb(buffer)
         viewer.transformToUnitCube()
         return true
