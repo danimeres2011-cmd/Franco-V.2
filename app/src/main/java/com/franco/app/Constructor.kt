@@ -64,7 +64,7 @@ class ConstructorActivity : Activity() {
                     val u = FloatArray(3); u[eje] = h; u[(eje + 1) % 3] = cos(a).toFloat(); u[(eje + 2) % 3] = sin(a).toFloat()
                     return punto(u[0], u[1], u[2])
                 }
-                for (i in 0 until 32) {
+                for (i in 0 until 64) {
                     val a = i * PI / 16; val b = (i + 1) * PI / 16
                     cuad(q(a, -1f), q(b, -1f), q(b, 1f), q(a, 1f))
                     for (h in listOf(-1f, 1f)) { val m = FloatArray(3); m[eje] = h; tri(punto(m[0], m[1], m[2]), q(a, h), q(b, h)) }
@@ -75,7 +75,7 @@ class ConstructorActivity : Activity() {
                     val t = PI * j / 12; val f = PI * i / 12
                     return punto((sin(t) * cos(f)).toFloat(), (sin(t) * sin(f)).toFloat(), cos(t).toFloat())
                 }
-                for (i in 0 until 24) for (j in 0 until 12) cuad(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1))
+                for (i in 0 until 48) for (j in 0 until 24) cuad(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1))
             }
             else -> {
                 for (e in 0..2) for (lado in listOf(-1f, 1f)) {

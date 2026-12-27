@@ -37,7 +37,7 @@ fun triangles(part: String): List<FloatArray> {
     val f = normalize(part).split(" ")
     val n = f.drop(1).map { it.toFloat() }
     val type = f[0]
-    val sides = when (type) { "B", "P" -> 8; "H" -> 12; "G" -> 64; else -> 64 }
+    val sides = when (type) { "B", "P" -> 16; "H" -> 24; "G" -> 96; else -> 96 }
     val arc = (0..12).map { -Math.PI / 2 + it * Math.PI / 12 }
     val profile: List<Pair<Double, Double>> = when (type) {
         "N", "P" -> listOf(0.0 to 0.0, 1.0 to 0.0, 0.0 to 1.0)
@@ -217,10 +217,11 @@ class Model(c: Context) : View(c) {
                 val cielo = 0.5f + 0.5f * signo * n[v * 3 + 2]
                 val canto = 1f - minOf(1f, abs(punto(n, v * 3, vista)))
                 val brillo = maxOf(0f, signo * punto(n, v * 3, medio)).pow(40) * 190f
-                val l = 0.2f + 0.7f * difusa + 0.3f * cielo
-                fun c8(x: Int, reflejo: Float) = (x * l + brillo + (canto.pow(2f) * 150f) * reflejo).toInt().coerceIn(0, 255)
+                val l = 0.1f + 0.8f * difusa + 0.2f * cielo
+                val fresnel = (1.0f - maxOf(0f, abs(punto(n, v * 3, vista)))).pow(5f) * 120f
+                fun c8(x: Int, offset: Int) = (x * l + brillo + fresnel + offset).toInt().coerceIn(0, 255)
                 xy[pos] = p[v][0]; xy[pos + 1] = p[v][1]
-                tonos[pos / 2] = Color.rgb(c8(Color.red(base), 90f), c8(Color.green(base), 120f), c8(Color.blue(base), 160f))
+                tonos[pos / 2] = Color.rgb(c8(Color.red(base), 20), c8(Color.green(base), 20), c8(Color.blue(base), 40))
                 pos += 2
             }
         }
