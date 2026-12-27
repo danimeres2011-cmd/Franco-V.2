@@ -48,7 +48,7 @@ class OyeFranco(private val app: Context, private val decir: (String) -> Unit, p
         var pausa = 300L
         if (m != null) {
             val resto = m.groupValues[2].trim()
-            if (resto.isEmpty()) { esperando = ahora + 10_000; decir("Dígame, señor."); pausa = 1800 }
+            if (resto.isEmpty()) { esperando = ahora + 10_000; decir("Dígame."); pausa = 1800 }
             else { orden(resto); pausa = 5000 } // margen para no oírse a sí mismo
         } else if (ahora < esperando && dicho.isNotBlank()) { esperando = 0; orden(dicho); pausa = 5000 }
         repetir(pausa)

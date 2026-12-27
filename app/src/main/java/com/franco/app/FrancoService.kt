@@ -86,7 +86,7 @@ class FrancoService : AccessibilityService() {
                         Bundle().apply { putCharSequence(Node.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, arg) })
                 }
             }
-            else -> status.text = "No entiendo: $cmd"
+            else -> status.text = "Comando no reconocido. Prueba con: atrás, inicio, baja, sube, abre, pulsa o escribe."
         }
     }
 

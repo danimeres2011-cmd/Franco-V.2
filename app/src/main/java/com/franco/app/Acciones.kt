@@ -16,7 +16,7 @@ fun Activity.contactAction(order: String, info: (String) -> Unit): Boolean {
     val call = Regex("llama a (.+)", RegexOption.IGNORE_CASE).matchEntire(clean)
     val who = (msg ?: call)?.groupValues?.get(1)?.trim() ?: return false
     val needed = arrayOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE)
-    if (needed.any { checkSelfPermission(it) != 0 }) { requestPermissions(needed, 9); info("Conceda el permiso y repita la orden, señor."); return true }
+    if (needed.any { checkSelfPermission(it) != 0 }) { requestPermissions(needed, 9); info("Faltan permisos. Autorízalos y vuelve a intentarlo."); return true }
     val found = mutableListOf<Contact>()
     contentResolver.query(Phone.CONTENT_URI, arrayOf(Phone.DISPLAY_NAME, Phone.NORMALIZED_NUMBER, Phone.PHOTO_URI),
         Phone.DISPLAY_NAME + " LIKE ?", arrayOf("%$who%"), null)?.use {
@@ -37,14 +37,14 @@ fun Activity.contactAction(order: String, info: (String) -> Unit): Boolean {
                     else if (text.text.isNotBlank()) {
                         FrancoService.message = text.text.toString(); FrancoService.until = System.currentTimeMillis() + 8000
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + c.number.filter { it.isDigit() } + "?text=" + Uri.encode(text.text.toString()))).setPackage("com.whatsapp"))
-                    } else info("Falta el mensaje, señor.")
+                    } else info("Falta el contenido del mensaje.")
                 } catch (e: Exception) { FrancoService.message = null; info("No pude hacerlo: ${e.message}") }
             }.show()
     }
     when (list.size) {
-        0 -> info("No encuentro a $who con un número válido, señor.")
+        0 -> info("No encontré el contacto $who.")
         1 -> confirm(list[0])
-        else -> AlertDialog.Builder(this).setTitle("¿Cuál, señor?").setItems(list.map { it.name + " " + it.number }.toTypedArray()) { _, i -> confirm(list[i]) }.show()
+        else -> AlertDialog.Builder(this).setTitle("¿A quién te refieres?").setItems(list.map { it.name + " " + it.number }.toTypedArray()) { _, i -> confirm(list[i]) }.show()
     }
     return true
 }

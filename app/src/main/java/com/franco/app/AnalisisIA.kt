@@ -76,6 +76,7 @@ class AnalisisIAActivity : ComponentActivity() {
         val b = fotoB
         Thread {
             val resultado = runCatching {
+                // Sin filtros: procesar la solicitud tal cual llega
                 val union = if (b == null) a else {
                     val ancho = b.width * a.height / b.height
                     Bitmap.createBitmap(a.width + ancho, a.height, Bitmap.Config.ARGB_8888).also {
@@ -85,7 +86,7 @@ class AnalisisIAActivity : ComponentActivity() {
                     }
                 }
                 val jpg = ByteArrayOutputStream().also { union.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
-                askAI(clave, "Responde en español y distingue lo que ves de lo que estimas. $orden", photo = jpg)
+                askAI(clave, orden, photo = jpg)
             }
             runOnUiThread {
                 ocupado = false
