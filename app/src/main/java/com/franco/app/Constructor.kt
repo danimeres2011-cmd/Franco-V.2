@@ -25,7 +25,7 @@ class ConstructorActivity : Activity() {
 
     private fun masa(p: JSONObject): Double {
         val caja = p.getDouble("dx") * p.getDouble("dy") * p.getDouble("dz") / 1e9
-        val forma = when (p.optString("forma")) { "cilindro" -> PI / 4; "esfera" -> PI / 6; else -> 1.0 }
+        val forma = when (p.optString("forma")) { "cilindro" -> PI / 4; "esfera" -> 0.5236; "pirámide" -> 0.333; else -> 1.0 }
         return caja * forma * (densidades[p.optString("material").lowercase()] ?: 1000.0)
     }
 
@@ -34,7 +34,7 @@ class ConstructorActivity : Activity() {
         val fallos = mutableListOf<String>()
         if (p.isEmpty() || p.size > 60) return listOf("Debe haber entre 1 y 60 piezas")
         if (p.any { q -> listOf("dx", "dy", "dz").any { q.getDouble(it) <= 0 || q.getDouble(it) > 10000 } }) return listOf("Hay dimensiones no válidas")
-        fun toca(a: JSONObject, b: JSONObject) = listOf("x" to "dx", "y" to "dy", "z" to "dz").all { (c, s) -> abs(v(a, c) - v(b, c)) <= (v(a, s) + v(b, s)) / 2 + 1 }
+        fun toca(a: JSONObject, b: JSONObject) = listOf("x" to "dx", "y" to "dy", "z" to "dz").all { (c, s) -> abs(v(a, c) - v(b, c)) <= (v(a, s) + v(b, s)) / 2 + 5f }
         val unidas = mutableSetOf(0)
         var antes = 0
         while (antes != unidas.size) { antes = unidas.size; for (i in p.indices) if (i !in unidas && unidas.any { toca(p[i], p[it]) }) unidas.add(i) }
