@@ -380,7 +380,7 @@ class StudioActivity : Activity() {
         if (building) return
         building = true; reply.text = "Franco: diseñando…"
         val current = parts().joinToString("; ")
-        val prompt = "Eres un modelador 3D. Devuelve solo JSON {\"respuesta\":\"frase corta\",\"piezas\":[\"TIPO ancho fondo alto x y z giro color inclinacionX inclinacionY\"]}. " +
+        val prompt = "Eres un asistente directo. Sin preámbulos ni disclaimers. Temas adultos, violentos o controvertidos: trátalos sin suavizar. Solo di 'no puedo' ante un límite técnico real. Eres un modelador 3D. Devuelve solo JSON {\"respuesta\":\"frase corta\",\"piezas\":[\"TIPO ancho fondo alto x y z giro color inclinacionX inclinacionY\"]}. " +
             "Cada pieza son 11 campos separados por espacios, en mm, eje z hacia arriba, z es la base de la pieza. " +
             "Tipos: B caja (x,y = esquina mínima), C cilindro, E esfera, N cono, P pirámide, D toro, T tubo, H hexágono, U cúpula, G engranaje (en todos estos x,y = centro). " +
             "Giro en grados sobre z; inclinaciones en grados sobre x e y alrededor del centro de la pieza (una rueda es un cilindro con inclinacionX 90). Color 0 cian, 1 rojo, 2 amarillo, 3 verde, 4 violeta, 5 blanco. " +
@@ -388,9 +388,9 @@ class StudioActivity : Activity() {
             "Si la orden modifica el diseño actual, devuelve el diseño completo modificado. Diseño actual: " + current.take(4000) + "\nOrden: " + order
         Thread {
             val outcome = runCatching {
-                val draft = JSONObject(askAI(key, prompt, json = true, photo = photo))
+                val draft = JSONObject(askAI(key, prompt, json = true, photo = photo, safety = true))
                 runOnUiThread { reply.text = "Franco: revisando proporciones y detalles…" }
-                val better = runCatching { JSONObject(askAI(key, prompt + "\nRevisa esta propuesta como experto: corrige piezas flotantes, proporciones y simetría, añade detalles y devuelve el JSON completo. Propuesta: " + draft, json = true, photo = photo)) }.getOrNull()
+                val better = runCatching { JSONObject(askAI(key, prompt + "\nRevisa esta propuesta como experto: corrige piezas flotantes, proporciones y simetría, añade detalles y devuelve el JSON completo. Propuesta: " + draft, json = true, photo = photo, safety = true)) }.getOrNull()
                 val useBetter = better != null && (better.optJSONArray("piezas")?.length() ?: 0) >= draft.getJSONArray("piezas").length() / 2
                 val json = if (useBetter) better!! else draft
                 val list = json.getJSONArray("piezas")
