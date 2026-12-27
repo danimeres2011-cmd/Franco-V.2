@@ -12,17 +12,55 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Preparar firma
+      - name: Firma
         env:
           CLAVE: ${{ secrets.FIRMA_KEYSTORE_BASE64 }}
           PASS: ${{ secrets.FIRMA_PASSWORD }}
         run: |
-          test -n "$CLAVE" && test -n "$PASS" || { echo "Faltan los secretos de firma"; exit 1; }
+          test -n "$CLAVE" && test -n "$PASS" || { echo "error: faltan los secretos de firma"; exit 1; }
           echo "$CLAVE" | base64 -d > "$RUNNER_TEMP/franco.p12"
           echo "FIRMA_KEYSTORE=$RUNNER_TEMP/franco.p12" >> "$GITHUB_ENV"
           echo "FIRMA_PASSWORD=$PASS" >> "$GITHUB_ENV"
       - run: gradle assembleDebug
+      - name: Preparar prueba
+        run: |
+          mkdir salida
+          cp app/build/outputs/apk/debug/app-debug.apk salida/
+          cat > prueba.sh <<'FIN'
+          adb install -g salida/app-debug.apk || { echo "error: no se pudo instalar"; exit 1; }
+          adb logcat -b crash -c
+          adb shell monkey -p com.franco.app -c android.intent.category.LAUNCHER 1
+          sleep 20
+          VIVA=$(adb shell pidof com.franco.app)
+          adb exec-out screencap -p > salida/inicio.png
+          adb shell monkey -p com.franco.app --pct-syskeys 0 --throttle 250 -s 42 400
+          sleep 5
+          adb exec-out screencap -p > salida/final.png
+          adb logcat -b crash -d > salida/cierres.txt
+          if [ -z "$VIVA" ] || grep -q com.franco.app salida/cierres.txt; then
+            echo "error: Franco se ha cerrado en la prueba"
+            grep -v '^-' salida/cierres.txt | head -40 | sed 's/^/error: /'
+            exit 1
+          fi
+          FIN
+      - name: Permitir emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Probar en Android virtual
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: bash prueba.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Franco-Stark-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: salida/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: capturas-del-fallo
+          path: salida/
