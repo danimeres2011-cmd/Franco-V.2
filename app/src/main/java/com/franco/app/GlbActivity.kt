@@ -119,6 +119,7 @@ class GlbActivity : Activity() {
         buffer.put(bytes)
         buffer.flip()
         viewer.loadModelGlb(buffer)
+        viewer.viewModel(camera = viewer.camera) // Mejora en el enfoque de estructuras GLB
         viewer.transformToUnitCube()
         return true
     }
