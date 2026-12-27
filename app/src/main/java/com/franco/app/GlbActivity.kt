@@ -22,6 +22,7 @@ class GlbActivity : Activity() {
     companion object { init { Utils.init() } }
 
     private lateinit var viewer: ModelViewer
+    private var isDestroyedViewer = false
     private val frames = object : Choreographer.FrameCallback {
         override fun doFrame(time: Long) {
             Choreographer.getInstance().postFrameCallback(this)
@@ -34,6 +35,7 @@ class GlbActivity : Activity() {
         val surface = SurfaceView(this)
         viewer = ModelViewer(surface)
         surface.setOnTouchListener(viewer)
+        isDestroyedViewer = false
         viewer.scene.skybox = Skybox.Builder().color(0.05f, 0.07f, 0.11f, 1f).build(viewer.engine)
         viewer.scene.indirectLight = IndirectLight.Builder()
             .irradiance(1, floatArrayOf(1f, 1f, 1f)).intensity(30000f).build(viewer.engine)
@@ -175,5 +177,13 @@ class GlbActivity : Activity() {
     override fun onPause() {
         super.onPause()
         Choreographer.getInstance().removeFrameCallback(frames)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (!isDestroyedViewer) {
+            viewer.engine.destroy()
+            isDestroyedViewer = true
+        }
     }
 }
