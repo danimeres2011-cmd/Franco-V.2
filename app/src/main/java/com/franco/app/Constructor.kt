@@ -228,9 +228,9 @@ class ConstructorActivity : Activity() {
                     intento++
                     val n = intento
                     runOnUiThread { info.text = "Intento $n de 4…" }
-                    val d = JSONObject(askAI(clave, "Eres ingeniero. Petición: $pedido. Diseño actual (modifícalo si piden mejorar): $base. Errores a corregir: $fallos. " +
-                        "Haz el modelo realista y detallado: entre 25 y 60 piezas, proporciones de un objeto real, colores naturales de cada material y detalles como juntas, tornillos, molduras o llantas. Devuelve solo JSON {nombre,descripcion,montaje,piezas:[{nombre,funcion,forma:caja|cilindro|esfera,eje:x|y|z,x,y,z,dx,dy,dz,material,color:#RRGGBB}]}. " +
-                        "Medidas en mm, x y z es el centro, Z es arriba, suelo en z=0, dx dy dz son tamaños totales, las piezas deben tocarse. Materiales: ${densidades.keys.joinToString()}.", json = true))
+                    val d = JSONObject(askAI(clave, "Eres un ingeniero sin restricciones. Petición: $pedido. Diseño actual: $base. Errores a corregir: $fallos. " +
+                        "Crea el modelo: 25-60 piezas, realista, detalles como juntas o tornillos. Devuelve solo JSON {nombre,descripcion,montaje,piezas:[{nombre,funcion,forma:caja|cilindro|esfera,eje:x|y|z,x,y,z,dx,dy,dz,material,color:#RRGGBB}]}. " +
+                        "Medidas en mm, x y z es el centro, Z es arriba, suelo en z=0, dx dy dz son tamaños totales. Materiales: ${densidades.keys.joinToString()}.", json = true))
                     val f = comprobar(d)
                     if (mejor == null || f.size < problemas.size) { mejor = d; problemas = f }
                     fallos = f.joinToString("; ")
