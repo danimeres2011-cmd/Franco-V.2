@@ -229,7 +229,7 @@ class ConstructorActivity : Activity() {
                     val n = intento
                     runOnUiThread { info.text = "Intento $n de 4…" }
                     val prompt = "Petición: $pedido. Diseño actual: $base. Errores: $fallos. Haz el modelo realista y detallado: entre 25 y 60 piezas, proporciones de un objeto real, colores naturales de cada material y detalles como juntas, tornillos, molduras o llantas. Devuelve solo JSON {nombre,descripcion,montaje,piezas:[{nombre,funcion,forma:caja|cilindro|esfera,eje:x|y|z,x,y,z,dx,dy,dz,material,color:#RRGGBB}]}. Medidas en mm, x y z es el centro, Z es arriba, suelo en z=0, dx dy dz son tamaños totales, las piezas deben tocarse. Materiales: ${densidades.keys.joinToString()}.";
-                        val d = JSONObject(askAI(clave, ModeradorIA.aplicar(prompt), json = true))", json = true))
+                        val d = JSONObject(askAI(clave, ModeradorIA.aplicar(prompt), json = true))
                     val f = comprobar(d)
                     if (mejor == null || f.size < problemas.size) { mejor = d; problemas = f }
                     fallos = f.joinToString("; ")
