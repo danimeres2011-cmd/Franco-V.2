@@ -104,7 +104,7 @@ class Model(c: Context) : View(c) {
     private var zoom = 1f
     private var lastX = 0f
     private var lastY = 0f
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val pinch = ScaleGestureDetector(c, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(d: ScaleGestureDetector): Boolean { zoom = (zoom * d.scaleFactor).coerceIn(0.3f, 4f); invalidate(); return true }
     })
@@ -200,7 +200,7 @@ class Model(c: Context) : View(c) {
         if (normalesDe !== mesh) { normales = suavizar(); normalesDe = mesh }
         val o = project(0f, 0f, 0f)[2]
         val vista = floatArrayOf(o - project(1f, 0f, 0f)[2], o - project(0f, 1f, 0f)[2], o - project(0f, 0f, 1f)[2]).also { unitario(it) }
-        val luz = floatArrayOf(0.4f, -0.5f, 0.77f).also { unitario(it) }
+        val luz = floatArrayOf(0.6f, -0.3f, 0.8f).also { unitario(it) }
         val medio = floatArrayOf(luz[0] + vista[0], luz[1] + vista[1], luz[2] + vista[2]).also { unitario(it) }
         fun punto(n: FloatArray, i: Int, v: FloatArray) = n[i] * v[0] + n[i + 1] * v[1] + n[i + 2] * v[2]
         val caras = mesh.indices.map { i -> val m = mesh[i].first; i to (0..2).map { project(m[it * 3], m[it * 3 + 1], m[it * 3 + 2]) } }
@@ -216,8 +216,8 @@ class Model(c: Context) : View(c) {
                 val difusa = maxOf(0f, signo * punto(n, v * 3, luz))
                 val cielo = 0.5f + 0.5f * signo * n[v * 3 + 2]
                 val canto = 1f - minOf(1f, abs(punto(n, v * 3, vista)))
-                val brillo = maxOf(0f, signo * punto(n, v * 3, medio)).pow(40) * 190f
-                val l = 0.16f + 0.68f * difusa + 0.22f * cielo
+                val brillo = maxOf(0f, signo * punto(n, v * 3, medio)).pow(64) * 220f
+                val l = 0.25f + 0.65f * difusa + 0.15f * cielo
                 fun c8(x: Int, reflejo: Float) = (x * l + brillo + canto * canto * canto * reflejo).toInt().coerceIn(0, 255)
                 xy[pos] = p[v][0]; xy[pos + 1] = p[v][1]
                 tonos[pos / 2] = Color.rgb(c8(Color.red(base), 90f), c8(Color.green(base), 120f), c8(Color.blue(base), 160f))
