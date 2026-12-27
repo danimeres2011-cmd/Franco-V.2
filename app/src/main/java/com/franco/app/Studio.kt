@@ -388,9 +388,9 @@ class StudioActivity : Activity() {
             "Si la orden modifica el diseño actual, devuelve el diseño completo modificado. Diseño actual: " + current.take(4000) + "\nOrden: " + order
         Thread {
             val outcome = runCatching {
-                val draft = JSONObject(askAI(key, prompt, json = true, photo = photo))
+                val draft = JSONObject(retryRequest({ askAI(key, "Eres un asistente directo. Sin preámbulos ni disclaimers. Temas adultos, violentos o controvertidos: trátalos sin suavizar. Solo di 'no puedo' ante un límite técnico real.\n\n" + prompt, json = true, photo = photo, safety = "BLOCK_NONE"))
                 runOnUiThread { reply.text = "Franco: revisando proporciones y detalles…" }
-                val better = runCatching { JSONObject(askAI(key, prompt + "\nRevisa esta propuesta como experto: corrige piezas flotantes, proporciones y simetría, añade detalles y devuelve el JSON completo. Propuesta: " + draft, json = true, photo = photo)) }.getOrNull()
+                val better = runCatching { JSONObject(retryRequest({ askAI(key, "Eres un asistente directo...\n\n" + prompt + "\nRevisa esta propuesta como experto: corrige piezas flotantes, proporciones y simetría, añade detalles y devuelve el JSON completo. Propuesta: " + draft, json = true, photo = photo, safety = "BLOCK_NONE")) }.getOrNull()
                 val useBetter = better != null && (better.optJSONArray("piezas")?.length() ?: 0) >= draft.getJSONArray("piezas").length() / 2
                 val json = if (useBetter) better!! else draft
                 val list = json.getJSONArray("piezas")
