@@ -3,8 +3,8 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.franco.app"
     compileSdk = 35
-    defaultConfig { applicationId = "com.franco.app"; minSdk = 35; targetSdk = 35; versionCode = 60; versionName = "54.0" }
-    // Firma fija: la clave llega desde los secretos de GitHub, nunca se guarda en el código
+    defaultConfig { applicationId = "com.franco.app"; minSdk = 35; targetSdk = 35; versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt()?.plus(2000) ?: 93; versionName = "92.1"
+    manifestPlaceholders["commit"] = System.getenv("GITHUB_SHA")?.take(7) ?: "local" }
     val firmaRuta = System.getenv("FIRMA_KEYSTORE")
     if (!firmaRuta.isNullOrEmpty()) {
         val fija = signingConfigs.create("fija") {
